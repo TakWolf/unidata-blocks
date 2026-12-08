@@ -1,4 +1,7 @@
+import pytest
+
 import unidata_blocks
+from unidata_blocks import UnicodeBlock
 
 
 def test_unicode_version() -> None:
@@ -48,10 +51,46 @@ def test_name_query() -> None:
     assert block.code_start == 0x4E00
     assert block.code_end == 0x9FFF
     assert block.name == 'CJK Unified Ideographs'
-    assert block == unidata_blocks.get_block_by_name('CJK-Unified-Ideographs')
-    assert block == unidata_blocks.get_block_by_name('CJK_Unified_Ideographs')
-    assert block == unidata_blocks.get_block_by_name('cjk unified ideographs')
-    assert block == unidata_blocks.get_block_by_name('CJK UNIFIED IDEOGRAPHS')
+
+
+@pytest.mark.parametrize(
+    ('name', 'expected'),
+    [
+        ('BasicLatin', unidata_blocks.BLOCK_BASIC_LATIN),
+        ('Basic  Latin', unidata_blocks.BLOCK_BASIC_LATIN),
+        ('Basic\tLatin', unidata_blocks.BLOCK_BASIC_LATIN),
+        ('Basic\r\nLatin', unidata_blocks.BLOCK_BASIC_LATIN),
+        ('Basic\u00a0Latin', unidata_blocks.BLOCK_BASIC_LATIN),
+        (' \tBASIC_-  latin\n', unidata_blocks.BLOCK_BASIC_LATIN),
+        ('Latin Extended-A', unidata_blocks.BLOCK_LATIN_EXTENDED_A),
+        ('LatinExtendedA', unidata_blocks.BLOCK_LATIN_EXTENDED_A),
+        ('Latin Extended A', unidata_blocks.BLOCK_LATIN_EXTENDED_A),
+        ('latin_extended_a', unidata_blocks.BLOCK_LATIN_EXTENDED_A),
+        ('LATIN--EXTENDED__A', unidata_blocks.BLOCK_LATIN_EXTENDED_A),
+        ('\tLatin_ -Extended\n-A ', unidata_blocks.BLOCK_LATIN_EXTENDED_A),
+    ],
+)
+def test_name_query_normalization(name: str, expected: UnicodeBlock) -> None:
+    assert unidata_blocks.get_block_by_name(name) is expected
+
+
+@pytest.mark.parametrize(
+    'name',
+    [
+        '',
+        ' \t\r\n-_',
+        'No Such Block',
+        'Basic Latin Extra',
+        'Basic.Latin',
+    ],
+)
+def test_unknown_name_query(name: str) -> None:
+    assert unidata_blocks.get_block_by_name(name) is None
+
+
+def test_all_block_names() -> None:
+    for block in unidata_blocks.BLOCKS:
+        assert unidata_blocks.get_block_by_name(block.name) is block
 
 
 def test_blocks() -> None:

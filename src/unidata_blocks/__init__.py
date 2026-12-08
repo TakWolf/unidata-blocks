@@ -5,11 +5,7 @@ from unidata_blocks.meta import *
 
 
 def _normalize_block_name(name: str) -> str:
-    name = name.lower()
-    name = name.replace('-', ' ')
-    name = name.replace('_', ' ')
-    name = name.strip()
-    return name
+    return ''.join(name.lower().replace('-', '').replace('_', '').split())
 
 
 _BLOCK_CODE_STARTS = [block.code_start for block in BLOCKS]
