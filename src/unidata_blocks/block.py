@@ -1,5 +1,4 @@
 from dataclasses import dataclass
-from typing import Any
 
 
 @dataclass(frozen=True, slots=True)
@@ -8,7 +7,7 @@ class UnicodeBlock:
     code_end: int
     name: str
 
-    def __contains__(self, item: Any) -> bool:
+    def __contains__(self, item: object) -> bool:
         if not isinstance(item, int):
             return False
         return self.code_start <= item <= self.code_end
