@@ -28,4 +28,4 @@ def get_block_by_chr(c: str) -> UnicodeBlock | None:
 
 
 def get_block_by_name(name: str) -> UnicodeBlock | None:
-    return _NAME_TO_BLOCK.get(_normalize_block_name(name), None)
+    return _NAME_TO_BLOCK.get(_normalize_block_name(name))
