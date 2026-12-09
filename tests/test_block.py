@@ -1,3 +1,5 @@
+from itertools import pairwise
+
 import pytest
 
 import unidata_blocks
@@ -11,6 +13,24 @@ def test_unicode_version() -> None:
 def test_no_block() -> None:
     assert unidata_blocks.get_block_by_code_point(-1) is None
     assert unidata_blocks.get_block_by_code_point(0x999999) is None
+
+
+def test_all_block_boundaries() -> None:
+    for block in unidata_blocks.BLOCKS:
+        for code_point in (block.code_start, block.code_end):
+            assert unidata_blocks.get_block_by_code_point(code_point) is block
+            assert unidata_blocks.get_block_by_chr(chr(code_point)) is block
+
+
+def test_all_block_gaps() -> None:
+    for previous, following in pairwise(unidata_blocks.BLOCKS):
+        gap_start = previous.code_end + 1
+        gap_end = following.code_start - 1
+        if gap_start > gap_end:
+            continue
+        for code_point in (gap_start, (gap_start + gap_end) // 2, gap_end):
+            assert unidata_blocks.get_block_by_code_point(code_point) is None
+            assert unidata_blocks.get_block_by_chr(chr(code_point)) is None
 
 
 def test_code_point_query() -> None:
